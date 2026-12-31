@@ -42,7 +42,7 @@ def route(active):
     return path
 
 
-def render(days, output):
+def render(days, output, header=None):
     base = Image.open(Path(__file__).with_name('background.png')).convert('RGB')
     draw = ImageDraw.Draw(base)
     font = ImageFont.truetype('consolab.ttf' if sys.platform == 'win32' else 'DejaVuSansMono-Bold.ttf', 15)
@@ -87,6 +87,11 @@ def render(days, output):
             box(x+j,y+5,3,5,'#ffcc83')
         for j in range(4):
             box(x+33+10*j+round(3*sin(i*tau/8+j*pi)), y+28, 5, 402-y-28)
+        if header is not None:
+            full = Image.new('RGB', (900, header.height+294))
+            full.paste(header)
+            full.paste(im.crop((0,138,900,432)), (0,header.height))
+            im = full
         if i == 0:
             palette = im.quantize(230)
             extra = bytes.fromhex(''.join(c[1:] for c in SNAKE + COLORS + ['#030619','#ffcc83']))
@@ -95,7 +100,7 @@ def render(days, output):
     frames[0].save(output, save_all=True, append_images=frames[1:], loop=0,
                    duration=max(40, round(864/count)*10), optimize=False)
     with Image.open(output) as result:
-        assert result.n_frames > 60 and result.size == (900,432) and result.info['loop'] == 0
+        assert result.n_frames > 60 and result.size == im.size and result.info['loop'] == 0
     print(days[0][0], days[-1][0], len(active), 'active days')
 
 

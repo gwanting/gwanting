@@ -1,0 +1,12 @@
+query($endCursor: String) {
+  user(login: "gwanting") {
+    repositories(first: 100, after: $endCursor, ownerAffiliations: [OWNER], privacy: PUBLIC, isFork: false) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        name createdAt isPrivate isFork visibility owner { login }
+        description stargazerCount forkCount primaryLanguage { name }
+        languages(first: 100, orderBy: {field: SIZE, direction: DESC}) { nodes { name } }
+      }
+    }
+  }
+}
